@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-10 (diverru fork)
+
+[2026-11-10] Fixed — Unreadable macOS clipboard formats no longer abort dictation insertion. If the previous clipboard cannot be fully snapshotted, auto-paste replaces it with the transcript and skips restoration. Regression: `bun test src/main/macos-auto-paste.test.ts`.
+
+## 2026-11-04 (diverru fork)
+
+[2026-11-04] Auto-paste — Reduced the macOS clipboard restoration delay from 1.5 seconds to 100 ms after Cmd+V dispatch. Ownership checks still preserve a newer copy, including identical text. A native timing regression covers prompt restoration; checks use private pasteboards without sending keystrokes.
+
 ## 2026-11-03 (diverru fork)
 
 [2026-11-03] Auto-paste — On macOS, restore the previous clipboard 1.5 seconds after Cmd+V dispatch. A native pasteboard snapshot preserves every item and format; changeCount checks avoid overwriting a newer copy (including identical text) or pasting after ownership changed. Clipboard operations are serialized. Missing Accessibility permission or failed dispatch leaves the transcript for manual paste. The grace period is not a target-app acknowledgement; very delayed apps can still read too late. Verify with `bun test src/main/macos-auto-paste.test.ts` (private test pasteboards; no keystrokes sent).

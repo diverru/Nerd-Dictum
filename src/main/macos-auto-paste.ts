@@ -10,18 +10,24 @@ function run() {
   var pb = $.NSPasteboard.generalPasteboard;
   var snapshotVersion = pb.changeCount;
   var saved = $.NSMutableArray.array;
-  var items = pb.pasteboardItems;
-  for (var i = 0; i < items.count; i++) {
-    var item = items.objectAtIndex(i);
-    var copy = $.NSPasteboardItem.alloc.init;
-    var types = item.types;
-    for (var j = 0; j < types.count; j++) {
-      var type = types.objectAtIndex(j);
-      var data = item.dataForType(type);
-      if (data.isNil()) throw new Error('Cannot snapshot clipboard format');
-      copy.setDataForType(data, type);
+  var snapshotError;
+  try {
+    var items = pb.pasteboardItems;
+    for (var i = 0; i < items.count; i++) {
+      var item = items.objectAtIndex(i);
+      var copy = $.NSPasteboardItem.alloc.init;
+      var types = item.types;
+      for (var j = 0; j < types.count; j++) {
+        var type = types.objectAtIndex(j);
+        var data = item.dataForType(type);
+        if (data.isNil()) throw new Error('Cannot snapshot clipboard format');
+        if (!copy.setDataForType(data, type)) throw new Error('Cannot snapshot clipboard format');
+      }
+      saved.addObject(copy);
     }
-    saved.addObject(copy);
+  } catch (error) {
+    saved = null;
+    snapshotError = String(error);
   }
   if (pb.changeCount !== snapshotVersion) return JSON.stringify({ dispatched: false, restored: false, error: 'Clipboard changed during snapshot' });
   pb.clearContents;
@@ -34,8 +40,9 @@ function run() {
   } catch (error) {
     return JSON.stringify({ dispatched: false, restored: false, error: String(error) });
   }
+  if (saved === null) return JSON.stringify({ dispatched: true, restored: false, error: snapshotError });
   // Dispatch does not acknowledge consumption; give the target a grace period.
-  $.NSThread.sleepForTimeInterval(1.5);
+  $.NSThread.sleepForTimeInterval(0.1);
   if (pb.changeCount !== version) return JSON.stringify({ dispatched: true, restored: false });
   pb.clearContents;
   if (saved.count > 0 && !pb.writeObjects(saved)) return JSON.stringify({ dispatched: true, restored: false, error: 'Cannot restore clipboard' });
