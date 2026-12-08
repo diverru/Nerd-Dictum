@@ -161,6 +161,10 @@ Gemini-direct dictation:
   results that exactly echo a recent transcript or a single keyword from
   the correction dictionary. Gemini `generationConfig` is pinned to
   greedy/deterministic decoding.
+- **Minimal widget** (`src/renderer/components/MinimalStrip.tsx`): a fixed
+  frame; the status colour and the level live inside its inset screen. The
+  level is one continuous fill scaled to the recent voice peak, with no
+  segments and no peak marker.
 
 ## Local STT (Parakeet TDT v3)
 
